@@ -1,0 +1,35 @@
+# It is a Kubernetes Custom Resource definition (CRD) that tells ArgoCD exactly what application to monitor, where the code lives, where it should be deployed, and how strictly it should enforce that deployment.
+
+
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  # The name that will show up in ArgoCD Web UI dashboard.
+  name: petclinic-dev
+  namespace: argocd
+spec:
+  project: default
+
+  source:
+    repoURL: 'https://github.com/dragan-actions-course/petclinic-gitops-repo.git'
+    targetRevision: main
+    path: apps/petclinic
+    # ArgoCD looks inside apps/petclinic folder, sees Chart.yaml, recognizes it as a Helm setup, and natively triggers the Helm engine. It then applies values-dev.yaml file to inject your newly built image tags into the deployment.
+    helm:
+      valueFiles:
+        # Helm will automatically look for this file inside the apps/petclinic folder
+        - values-dev.yaml
+        
+  destination:
+    server: 'https://kubernetes.default.svc'
+    namespace: dev
+  syncPolicy:
+    # ArgoCD will now check GitHub every 3 minutes. If it sees a change (like CI pipeline pushing a new tag), it will automatically deploy it without need for clicking the "Sync" button.
+    automated:
+      # If file is deleted/modified in GitHub, ArgoCD is given permission to delete that pod from cluster. Without this, old resources get left behind as ghosts.
+      prune: true
+      # If someone manually logs into the cluster and changes a configuration using kubectl, ArgoCD will instantly detect that the cluster no longer matches GitHub, overwrite the human's manual changes, and put it back to the Git state.
+      selfHeal: true
+    syncOptions:
+    # If the dev namespace doesn't exist yet, ArgoCD will create it for you before trying to deploy your pods into it.
+      - CreateNamespace=true

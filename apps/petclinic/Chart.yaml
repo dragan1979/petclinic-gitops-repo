@@ -1,0 +1,13 @@
+# Turned GitHub folder into a legitimate Helm Chart that acts as a "wrapper" (an umbrella). ArgoCD now only has one job: look at GitHub. When ArgoCD passes that folder to Helm, Helm sees the Chart.yaml, realizes it has a dependency, and natively reaches out to Azure itself.
+
+
+apiVersion: v2
+# This is the name of "Wrapper" chart. It doesn't actually contain any microservices; it just exists to hold values-dev.yaml and point to Azure.
+name: petclinic-gitops
+version: 1.0.0
+# It tells Helm, "Before you deploy this wrapper, you must go download the actual application code."
+dependencies:
+# This must exactly match the name of the chart pushed to Azure. (This is also the exact reason why had to add spring-petclinic: to the very top of values-dev.yaml file—Helm needs to know which dependency gets the image tags).
+  - name: spring-petclinic
+    version: "0.1.0"
+    repository: "oci://myregistry20260602.azurecr.io/helm"

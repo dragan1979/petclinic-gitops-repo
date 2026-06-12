@@ -1,0 +1,19 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: prometheus-public-route
+  namespace: monitoring # Deploys directly alongside the service
+spec:
+  parentRefs:
+    - name: main-gateway
+      namespace: default # References existing public gateway
+  hostnames:
+    - "prometheus.aks.com"
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      backendRefs:
+        - name: prometheus-stack-kube-prom-prometheus
+          port: 9090

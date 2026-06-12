@@ -1,0 +1,70 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: traefik-gateway-api-role
+rules:
+# Permission to READ the resources
+- apiGroups:
+  - gateway.networking.k8s.io
+  resources:
+  - gatewayclasses
+  - gateways
+  - httproutes
+  - tcproutes
+  - tlsroutes
+  - grpcroutes
+  - referencegrants
+  - backendtlspolicies
+  verbs:
+  - get
+  - list
+  - watch
+# Permission to UPDATE the status of those resources
+- apiGroups:
+  - gateway.networking.k8s.io
+  resources:
+  - gatewayclasses/status
+  - gateways/status
+  - httproutes/status
+  - tcproutes/status
+  - tlsroutes/status
+  - grpcroutes/status
+  - backendtlspolicies/status
+  verbs:
+  - update
+  - patch
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: traefik-gateway-api-binding
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: traefik-gateway-api-role
+subjects:
+- kind: ServiceAccount
+  name: traefik
+  namespace: traefik
+
+---
+
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: main-gateway
+  namespace: default
+spec:
+  gatewayClassName: traefik
+  listeners:
+  - name: web
+    protocol: HTTP
+    # find port traefik endpint is listening on
+    # kubectl get endpoints -n traefik
+    #  NAME      ENDPOINTS                         AGE
+    #  traefik   10.42.0.53:8000,10.42.0.53:8443   7d
+    port: 8000
+    # visible to all namespaces, so we can route to services in the dev namespace
+    allowedRoutes:
+      namespaces:
+        from: All

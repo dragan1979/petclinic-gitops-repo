@@ -1,0 +1,26 @@
+# This file should only contain the overrides for environment (like specific replica counts or memory limits).
+# Dev environment overrides.
+
+spring-petclinic:
+
+  global:
+    imageTag: "4b4411c" # This acts as a fallback if a service doesn't have one
+
+  services:
+    config-server:
+      imageTag: "4b4411c" # <-- Notice this is imageTag, not image.tag
+    
+    api-gateway:
+      imageTag: "4b4411c"
+      
+    customers-service:
+      imageTag: "4b4411c"
+
+    vets-service:
+      imageTag: "4b4411c"
+
+    visits-service:
+      imageTag: "4b4411c"
+
+    admin-server:
+      imageTag: "4b4411c"

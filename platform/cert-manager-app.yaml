@@ -1,0 +1,39 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: cert-manager
+  namespace: argocd
+spec:
+  project: default
+  
+  # 1. Source Config
+  source:
+    repoURL: https://charts.jetstack.io
+    chart: cert-manager
+    targetRevision: v1.14.5
+    helm:
+      parameters:
+        - name: installCRDs
+          value: "true"
+
+  # 2. Destination Config
+  destination:
+    server: 'https://kubernetes.default.svc'
+    namespace: cert-manager
+
+  # 3. Cleaned and combined Ignore Rules (Indented 2 spaces under spec)
+  ignoreDifferences:
+  - group: admissionregistration.k8s.io
+    kind: ValidatingWebhookConfiguration
+    name: cert-manager-webhook
+    jsonPointers:
+    - /webhooks/0/namespaceSelector
+    - /webhooks/0/objectSelector
+
+  # 4. Automation Policy (Indented 2 spaces under spec)
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+    - CreateNamespace=true
